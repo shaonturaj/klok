@@ -314,7 +314,16 @@ class ClientAPI {
   }
 
   async linkGoogle(payload) {
-    return this.makeRequest(`${this.baseURL}/link-google-account`, "post", payload);
+    // Try the legacy endpoint first, and if it is not found (HTTP 404)
+    // attempt the new endpoint that was introduced in the latest Klok API update.
+    let response = await this.makeRequest(`${this.baseURL}/link-google-account`, "post", payload);
+
+    // Fall back to the new endpoint if the old one has been removed
+    if (response.status === 404) {
+      response = await this.makeRequest(`${this.baseURL}/google/link`, "post", payload);
+    }
+
+    return response;
   }
 
   async getGoogle() {
