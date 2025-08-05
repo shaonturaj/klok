@@ -208,6 +208,10 @@ class ClientAPI {
           this.log(`Invalid request for ${url}, maybe have new update from server | contact: https://t.me/airdrophuntersieutoc to get new update!`, "error");
           return { success: false, status: error.status, error: errorMessage, data: null };
         }
+        if (error.status == 404) {
+          this.log(`Endpoint not found: ${url} | This feature may have been removed or changed in the API`, "warning");
+          return { success: false, status: error.status, error: errorMessage, data: null };
+        }
         if (error.status == 429) {
           this.log(`Rate limit ${JSON.stringify(errorMessage)}, waiting 60s to retries`, "warning");
           await sleep(60);
@@ -343,6 +347,11 @@ class ClientAPI {
       this.log(`Link google ${email} success!`, "success");
       await this.completeTask("wallet-google-link");
     } else {
+      // Check if it's a 404 error indicating the endpoint is no longer available
+      if (res.status === 404) {
+        this.log(`Google linking feature temporarily unavailable (endpoint not found). Skipping...`, "warning");
+        return;
+      }
       this.log(`Link google ${email} failed! | ${JSON.stringify(res)}`, "warning");
     }
   }
