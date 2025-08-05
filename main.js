@@ -208,6 +208,10 @@ class ClientAPI {
           this.log(`Invalid request for ${url}, maybe have new update from server | contact: https://t.me/airdrophuntersieutoc to get new update!`, "error");
           return { success: false, status: error.status, error: errorMessage, data: null };
         }
+        if (error.status == 404) {
+          this.log(`Endpoint not found: ${url} | API may have changed, skipping this request`, "warning");
+          return { success: false, status: error.status, error: "Endpoint not found", data: null };
+        }
         if (error.status == 429) {
           this.log(`Rate limit ${JSON.stringify(errorMessage)}, waiting 60s to retries`, "warning");
           await sleep(60);
@@ -314,7 +318,7 @@ class ClientAPI {
   }
 
   async linkGoogle(payload) {
-    return this.makeRequest(`${this.baseURL}/link-google-account`, "post", payload);
+    return this.makeRequest(`${this.baseURL}/points/action/wallet-google-link`, "post", payload);
   }
 
   async getGoogle() {
@@ -344,6 +348,10 @@ class ClientAPI {
       await this.completeTask("wallet-google-link");
     } else {
       this.log(`Link google ${email} failed! | ${JSON.stringify(res)}`, "warning");
+      // If the endpoint is not found, skip this task and continue
+      if (res.status === 404) {
+        this.log(`Google linking endpoint not available, skipping...`, "warning");
+      }
     }
   }
 

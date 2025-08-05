@@ -1,0 +1,4 @@
+# Add your proxy settings here (one per line)
+# Format: protocol://username:password@host:port
+# Example: http://user:pass@proxy.example.com:8080
+# Leave empty if not using proxies
