@@ -314,7 +314,7 @@ class ClientAPI {
   }
 
   async linkGoogle(payload) {
-    return this.makeRequest(`${this.baseURL}/link-google-account`, "post", payload);
+    return this.makeRequest(`${this.baseURL}/points/action/wallet-google-link`, "post", payload);
   }
 
   async getGoogle() {
